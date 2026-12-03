@@ -35,3 +35,14 @@
   - test：JUnit + JaCoCo（含覆蓋率）
   - build：`assembleDebug`（debug APK artifact）
 - 不含 CD（部署 / 發佈 / release 簽名）。`.gitlab-ci.yml` 與規則檔在 `skills/imac-android-ci-pipeline/assets/`。
+
+## 5. Spring Boot CI（imac-spring-ci-pipeline）
+
+適用 Java Spring Boot（Maven、單一 module）後端專案，不適用 Android 專案。
+
+- GitLab Free tier，四階段：`lint → sast → test → build`。
+  - lint：Checkstyle（`mvn -B checkstyle:check`）
+  - sast：SpotBugs + find-sec-bugs（`mvn -B compile spotbugs:check`）
+  - test：JUnit + JaCoCo（`mvn -B verify`，含覆蓋率）
+  - build：`mvn -B package -DskipTests`（可執行 JAR artifact）
+- 不含 CD（建映像 / 部署 / 發佈）。版本號與 CI image 先依 `skills/imac-spring-ci-pipeline/references/version-check.md` 推導；`.gitlab-ci.yml` 與規則檔在 `skills/imac-spring-ci-pipeline/assets/`。

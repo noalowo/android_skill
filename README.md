@@ -1,15 +1,16 @@
 # imac-android skills
 
 台中科大 imac 社群的 Android 團隊開發規範，打包成 **Claude Code / Codex CLI plugin**。
-內含三個 skill，AI 在處理 Java Android 任務時會自動載入：
+內含四個 skill，AI 在處理 Java Android 任務（與 Spring Boot 後端的 CI）時會自動載入：
 
 | Skill | 內容 |
 |-------|------|
 | **imac-android-architecture-skill** | MVP 架構、命名規則、Activity 生命週期、ViewBinding、Retrofit、RecyclerView Adapter、Presenter 單元測試 |
 | **imac-android-ci-pipeline** | GitLab CI（Free tier）四階段：lint / SAST / 單元測試 / build debug APK（不含 CD） |
 | **imac-git-workflow** | main/develop/開發分支（feature、fix 等）模型、commit 格式、分支命名、rebase、MR/PR、release 合併流程（GitLab 與 GitHub 皆適用） |
+| **imac-spring-ci-pipeline** | Spring Boot（Maven）的 GitLab CI（Free tier）四階段：lint / SAST / 測試與覆蓋率 / build JAR（不含 CD） |
 
-> 適用對象：Java Android 專案。各 skill 執行前會先讀專案自己的 `CLAUDE.md`（若有）。
+> 適用對象：Java Android 專案；`imac-spring-ci-pipeline` 適用 Java Spring Boot（Maven）專案。各 skill 執行前會先讀專案自己的 `CLAUDE.md`（若有）。
 
 ---
 
@@ -24,7 +25,7 @@
 /plugin install imac-android@imac-skills
 ```
 
-- 驗證：`/plugin` 看到 `imac-android@imac-skills` 為 enabled，或 `/skills` 列出三個 skill。
+- 驗證：`/plugin` 看到 `imac-android@imac-skills` 為 enabled，或 `/skills` 列出四個 skill。
 - 更新：`/plugin marketplace update imac-skills`。
 
 只要 Git 協作規範的話，改裝 `imac-git-workflow`（只含 git skill，不含 slash 指令）：
@@ -37,16 +38,17 @@
 
 ### Claude Code（手動複製）
 
-把本專案 `skills/` 底下的三個目錄複製到你的 skills 目錄（三個 skill 目錄需各自位於 skills 根層，AI 不會遞迴掃描）：
+把本專案 `skills/` 底下的四個目錄複製到你的 skills 目錄（四個 skill 目錄需各自位於 skills 根層，AI 不會遞迴掃描）：
 
 ```
 C:/Users/<username>/.claude/skills/
 ├── imac-android-architecture-skill
 ├── imac-android-ci-pipeline
-└── imac-git-workflow
+├── imac-git-workflow
+└── imac-spring-ci-pipeline
 ```
 
-方式：下載 zip 解壓、或 git clone 後把 `skills/` 底下三個目錄搬過去。每個 skill 目錄可單獨複製，只要其中一個就只搬那一個。
+方式：下載 zip 解壓、或 git clone 後把 `skills/` 底下四個目錄搬過去。每個 skill 目錄可單獨複製，只要其中一個就只搬那一個。
 驗證：終端輸入 `claude`，再輸入 `/skills`，會列出 project 層級與 user 層級的 skills。
 
 ### Codex CLI
@@ -68,7 +70,7 @@ Antigravity 沒有 plugin 系統，走 instruction 檔：把本專案的 `AGENTS
 
 ### Gemini CLI
 
-把 `skills/` 底下三個目錄複製到 `C:/Users/<username>/.gemini/skills/`（結構同 Claude Code 手動複製）。
+把 `skills/` 底下四個目錄複製到 `C:/Users/<username>/.gemini/skills/`（結構同 Claude Code 手動複製）。
 驗證：`gemini skills list`，或在 Gemini CLI 內 `/skills list`。
 只吃 instruction 的情境也可改用 `AGENTS.md`。
 
@@ -95,7 +97,7 @@ git config --global imac.developer <your-name>
 
 ## Slash 指令與自我測試
 
-安裝 plugin 後，除了自動觸發的三個 skill，另提供手動 slash 指令（包裝既有腳本，給明確入口）：
+安裝 plugin 後，除了自動觸發的四個 skill，另提供手動 slash 指令（包裝既有腳本，給明確入口）：
 
 | 指令 | 作用 | 參數 |
 |------|------|------|
@@ -114,6 +116,7 @@ git config --global imac.developer <your-name>
 - **架構（imac-android-architecture-skill）**：新增 Activity / 頁面 / 模組、建立 MVP、加 Retrofit API、建 RecyclerView Adapter、改 AndroidManifest、處理生命週期（onResume/onPause/onSaveInstanceState）。
 - **CI（imac-android-ci-pipeline）**：設定 GitLab CI、建 `.gitlab-ci.yml`、pipeline（lint/sast/test/build）、Checkstyle、SpotBugs + find-sec-bugs、JUnit + JaCoCo、build debug APK、pre-commit hook。
 - **Git（imac-git-workflow）**：開新分支 / 建 MR 或 PR、撰寫或檢查 commit message、rebase / 同步 develop、解衝突、合併到 develop / release 到 main。
+- **Spring Boot CI（imac-spring-ci-pipeline）**：替 Spring Boot（Maven）後端設定 GitLab CI、建 `.gitlab-ci.yml`、pipeline（lint/sast/test/build）、Checkstyle、SpotBugs + find-sec-bugs、JUnit + JaCoCo、build JAR。
 
 ---
 
@@ -134,10 +137,11 @@ android_skill/
 │   ├── imac-validate.md
 │   ├── imac-check-mvp.md
 │   └── imac-new-mvp.md
-└── skills/                                    # 三個 skill，Claude Code / Codex 皆自動掃描
+└── skills/                                    # 四個 skill，Claude Code / Codex 皆自動掃描
     ├── imac-android-architecture-skill/       # SKILL.md + assets / examples / references / scripts
     ├── imac-android-ci-pipeline/              # SKILL.md + assets / references / scripts(git-hooks)
-    └── imac-git-workflow/                     # SKILL.md + examples / references / scripts
+    ├── imac-git-workflow/                     # SKILL.md + examples / references / scripts
+    └── imac-spring-ci-pipeline/               # SKILL.md + assets / references
 ```
 
 各 skill 的 `references/` 收快速查閱的對照表與分情境指南，`examples/` 收可直接替換模組名使用的範例，`assets/` 收可複製的範本檔（layout XML、`.gitlab-ci.yml`、checkstyle 規則等）。

@@ -1,0 +1,78 @@
+# image 由專案的 Maven 與 Java 版本推導 tag、解析 digest 後填入，做法見 references/version-check.md
+image: <CI_IMAGE_DIGEST>
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+stages:
+  - lint
+  - sast
+  - test
+  - build
+
+cache:
+  key:
+    files:
+      - pom.xml
+  paths:
+    - .m2/repository
+
+checkstyle:
+  stage: lint
+  script:
+    - mvn -B checkstyle:check
+  artifacts:
+    when: always
+    name: "checkstyle-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - target/checkstyle-result.xml
+    expire_in: 2 weeks
+
+spotbugs:
+  stage: sast
+  script:
+    - mvn -B compile spotbugs:check
+  artifacts:
+    when: always
+    name: "spotbugs-sast-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - target/spotbugsXml.xml
+      - target/reports/spotbugs.html
+    expire_in: 2 weeks
+
+unit-test:
+  stage: test
+  # 測試要連資料庫時在這裡加 services 與連線變數，見 references/gitlab-setup.md
+  script:
+    - mvn -B verify
+    - >-
+      awk -F, 'NR>1 {m+=$4; c+=$5} END {printf "Total coverage: %d%%\n", 100*c/(m+c)}'
+      target/site/jacoco/jacoco.csv
+  coverage: '/Total coverage: ([0-9]{1,3})%/'
+  artifacts:
+    when: always
+    name: "unit-test-$CI_COMMIT_SHORT_SHA"
+    reports:
+      junit:
+        - target/surefire-reports/TEST-*.xml
+        - target/failsafe-reports/TEST-*.xml
+    paths:
+      - target/site/jacoco/
+    expire_in: 2 weeks
+
+build-jar:
+  stage: build
+  script:
+    - mvn -B package -DskipTests
+  artifacts:
+    name: "app-jar-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - target/*.jar
+    expire_in: 2 weeks
