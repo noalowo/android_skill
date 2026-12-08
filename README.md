@@ -34,7 +34,13 @@
 /plugin install imac-git-workflow@imac-skills
 ```
 
-`imac-android` 已內含同一個 git skill，兩者擇一安裝即可。
+只要 Spring Boot 的 CI pipeline 的話（後端專案用不到 Android 的 skill），改裝 `imac-spring-ci-pipeline`（只含 Spring CI skill）：
+
+```
+/plugin install imac-spring-ci-pipeline@imac-skills
+```
+
+`imac-android` 已內含這兩個 skill，裝了 `imac-android` 就不用再裝單獨的版本。
 
 ### Claude Code（手動複製）
 

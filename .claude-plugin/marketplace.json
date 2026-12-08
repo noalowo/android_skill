@@ -34,6 +34,18 @@
       },
       "keywords": ["android", "git-workflow"],
       "category": "development"
+    },
+    {
+      "name": "imac-spring-ci-pipeline",
+      "source": "./skills/imac-spring-ci-pipeline",
+      "description": "只含 Spring Boot（Maven）的 GitLab CI pipeline：lint / SAST / 測試與覆蓋率 / build JAR",
+      "version": "1.0.0",
+      "author": {
+        "name": "noah",
+        "email": "noah17701675@gmail.com"
+      },
+      "keywords": ["spring-boot", "java", "maven", "gitlab-ci"],
+      "category": "development"
     }
   ]
 }
